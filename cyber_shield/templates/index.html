@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CyberShield</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 2 4 7v8c0 7.5 5 12.5 12 15 7-2.5 12-7.5 12-15V7z' fill='%231f4fd8'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+        <path d="M16 2 4 7v8c0 7.5 5 12.5 12 15 7-2.5 12-7.5 12-15V7z" fill="var(--cobalt)"/>
+        <path d="m10.5 16.5 4 4 7-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>CyberShield</span>
+    </div>
+    <p class="powered">Scans run on 70+ antivirus engines through VirusTotal</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h1>Check a link or a file before you open it</h1>
+
+      {% if not has_key %}
+      <p class="notice">The server has no <code>VT_API_KEY</code> set. Set it and restart the app.</p>
+      {% endif %}
+
+      <div class="tabs" role="tablist" aria-label="Scan type">
+        <button role="tab" aria-selected="true"  data-mode="url">URL</button>
+        <button role="tab" aria-selected="false" data-mode="file">File</button>
+        <button role="tab" aria-selected="false" data-mode="image">Image</button>
+        <button role="tab" aria-selected="false" data-mode="document">Document</button>
+      </div>
+
+      <form id="scan-form" novalidate>
+        <div id="url-field" class="field">
+          <label for="url">Website address</label>
+          <input id="url" type="url" placeholder="https://example.com" autocomplete="off">
+        </div>
+
+        <div id="file-field" class="field" hidden>
+          <label for="file" id="file-label">File</label>
+          <label class="drop" id="drop" for="file">
+            <input id="file" type="file">
+            <span id="drop-text">Drop a file here or click to choose</span>
+            <small id="drop-hint">Up to 32 MB</small>
+          </label>
+        </div>
+
+        <button type="submit" id="submit">Scan URL</button>
+      </form>
+
+      <p id="error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section id="progress" class="panel" hidden aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <div>
+        <strong id="progress-title">Scanning</strong>
+        <p id="progress-note">Waiting for the engines to finish. This usually takes under a minute.</p>
+      </div>
+    </section>
+
+    <section id="result" class="panel result" hidden aria-live="polite">
+      <div class="verdict-row">
+        <div class="ring" id="ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="track" cx="60" cy="60" r="52"/>
+            <circle class="arc" id="arc" cx="60" cy="60" r="52"/>
+          </svg>
+          <div class="ring-text"><b id="ring-num">0</b><span id="ring-of">of 0</span></div>
+        </div>
+        <div>
+          <h2 id="verdict-title"></h2>
+          <p id="verdict-note"></p>
+        </div>
+      </div>
+
+      <dl class="counts">
+        <div><dt>Malicious</dt><dd id="c-mal">0</dd></div>
+        <div><dt>Suspicious</dt><dd id="c-sus">0</dd></div>
+        <div><dt>Harmless</dt><dd id="c-har">0</dd></div>
+        <div><dt>Undetected</dt><dd id="c-und">0</dd></div>
+      </dl>
+
+      <div id="flagged-wrap" hidden>
+        <h3>Engines that flagged it</h3>
+        <ul id="flagged"></ul>
+      </div>
+
+      <a id="vt-link" class="link" href="#" target="_blank" rel="noopener noreferrer" hidden>Open full report on VirusTotal</a>
+    </section>
+  </main>
+
+  <footer>
+    <p>A clean result means no engine flagged the item. It does not guarantee the item is safe.</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
